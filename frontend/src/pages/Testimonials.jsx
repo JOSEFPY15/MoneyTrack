@@ -1,0 +1,3 @@
+export default function Testimonials() {
+  return <section className="content-page"><span className="section-label">EXPERIENCIAS DE LA COMUNIDAD</span><h1>Historias reales,<br/><span>cuando estén listas.</span></h1><p>Esta sección está preparada para compartir experiencias de usuarios con su autorización. MoneyTrack todavía no publica testimonios ni casos de éxito para evitar presentar experiencias ficticias como reales.</p><div className="testimonial-placeholder"><span>“</span><div><strong>Espacio reservado para la voz de la comunidad</strong><p>Las futuras historias incluirán contexto y consentimiento de sus participantes.</p></div><small>TESTIMONIO FUTURO</small></div></section>
+}

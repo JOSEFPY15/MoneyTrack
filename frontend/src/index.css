@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root {
+  font-family: 'Montserrat', sans-serif;
+  color: #0f172a;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --navy: #0b2545;
+  --blue: #2563eb;
+  --sky: #60a5fa;
+  --ink: #0f172a;
+  --muted: #6f7e91;
+  --line: #e7edf4;
+  --surface: #ffffff;
+  --surface-soft: #f1f5f9;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e9f0f9;
+  --muted: #9aabc0;
+  --line: #26374c;
+  --surface: #101d2e;
+  --surface-soft: #0b1727;
+  background: #0b1727;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; margin: 0; background: var(--surface); color: var(--ink); }
+button, a { font: inherit; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+::selection { background: #dbeafe; color: #0b2545; }

@@ -1,0 +1,4 @@
+-- Intentionally preserves default categories: they may now be referenced by
+-- transactions or budgets, and the schema has no seed-origin marker to distinguish
+-- categories created by this migration from pre-existing global categories.
+-- Remove this migration's categories manually only after verifying no references.
