@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api } from './api.js'
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  vi.resetModules()
+})
 
 describe('api client', () => {
   it('sends cookies and JSON headers for requests with a body', async () => {
@@ -15,6 +19,18 @@ describe('api client', () => {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     })
+  })
+
+  it('uses same-origin API requests in production so browsers retain session cookies', async () => {
+    vi.stubEnv('PROD', true)
+    vi.resetModules()
+    const { api: productionApi } = await import('./api.js')
+    const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'OK' }) })
+    vi.stubGlobal('fetch', fetch)
+
+    await productionApi('/api/auth/me')
+
+    expect(fetch).toHaveBeenCalledWith('/api/auth/me', expect.objectContaining({ credentials: 'include' }))
   })
 
   it('returns null for an empty successful response', async () => {
