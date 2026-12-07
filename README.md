@@ -98,9 +98,9 @@ Registro e inicio de sesión establecen una cookie JWT `HttpOnly`, `SameSite=Str
 - [Rutas API](docs/RUTAS_API.md), [instalación](docs/GUIA_DE_INSTALACION.md) y [guía para explicar MoneyTrack](docs/GUIA_DE_EXPLICACION.md).
 - [Plan de fases 5 y 6](docs/superpowers/plans/2026-11-23-moneytrack-fases-5-6.md).
 
-## Despliegue previsto (sin despliegue ejecutado)
+## Despliegue
 
-- **Frontend:** Vercel puede servir el build de Vite; `frontend/vercel.json` configura el fallback SPA a `index.html`. Define `VITE_API_URL` como URL HTTPS del backend.
+- **Frontend:** `netlify.toml` configura Netlify para compilar desde `frontend`, publicar `frontend/dist` y servir `index.html` al abrir directamente una ruta de React. En Vercel, `frontend/vercel.json` configura la misma regla de rutas. Define `VITE_API_URL` como URL HTTPS del backend para usar el inicio de sesión y los datos financieros.
 - **Backend:** utiliza un servicio Node.js que ejecute `npm start --prefix backend`, exponga su puerto y pueda conectarse al MySQL. El backend Express tradicional no se despliega como frontend estático en Vercel sin adaptación.
 - **Cookies/CORS:** define `FRONTEND_ORIGINS` con el dominio HTTPS exacto. Para front y API en sitios distintos configura `COOKIE_SAME_SITE=none` (lo que exige HTTPS y activa `Secure`); la API rechaza orígenes no permitidos. Mantén frontend y API bajo un mismo sitio cuando sea posible.
 - **Administración local:** configura `ADMIN_EMAILS` en `backend/.env` con el correo de la cuenta autorizada. Separa varias direcciones con comas. La autorización se valida en el backend; eliminar una cuenta borra también sus datos financieros asociados y no se puede deshacer.
