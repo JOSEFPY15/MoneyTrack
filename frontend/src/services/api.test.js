@@ -21,6 +21,19 @@ describe('api client', () => {
     })
   })
 
+  it('uses the page hostname for the local API so strict cookies match localhost or 127.0.0.1', async () => {
+    vi.stubEnv('VITE_API_URL', '')
+    vi.stubGlobal('window', { location: { hostname: 'localhost' } })
+    vi.resetModules()
+    const { api: localApi } = await import('./api.js')
+    const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'OK' }) })
+    vi.stubGlobal('fetch', fetch)
+
+    await localApi('/api/auth/me')
+
+    expect(fetch).toHaveBeenCalledWith('http://localhost:3000/api/auth/me', expect.objectContaining({ credentials: 'include' }))
+  })
+
   it('uses same-origin API requests in production so browsers retain session cookies', async () => {
     vi.stubEnv('PROD', true)
     vi.resetModules()
