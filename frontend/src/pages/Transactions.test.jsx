@@ -16,6 +16,7 @@ it('loads the next page of filtered transaction history', async () => {
     const offset = Number(requestUrl.searchParams.get('offset') || 0)
     const transactions = Array.from({ length: 20 }, (_, index) => ({
       id: offset + index + 1,
+      publicId: `M${String(offset + index + 1).padStart(2, '0')}`,
       description: `Descripción ${offset + index + 1}`,
       category: 'General',
       transactionDate: '2026-11-23',
@@ -29,6 +30,7 @@ it('loads the next page of filtered transaction history', async () => {
   render(<Transactions history />)
 
   expect(await screen.findByText('Descripción 1')).toBeTruthy()
+  expect(screen.getByText('M01')).toBeTruthy()
   expect(screen.getByText('Mostrando 1–20 de 45')).toBeTruthy()
   await user.click(screen.getByRole('button', { name: 'Siguiente' }))
 

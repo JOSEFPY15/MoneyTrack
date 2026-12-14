@@ -55,10 +55,12 @@ function validateBudget(input = {}) {
     const amount = positiveAmount(input.amount);
     const month = Number(input.month);
     const year = Number(input.year);
+    const description = cleanText(input.description || '');
     if (categoryId === null) return { error: 'Selecciona una categoría válida.' };
     if (amount === null) return { error: 'El límite debe ser positivo y tener máximo dos decimales.' };
+    if (description.length > 255) return { error: 'La descripción no puede superar 255 caracteres.' };
     if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year) || year < 2000 || year > 2200) return { error: 'Selecciona un mes y año válidos.' };
-    return { value: { categoryId, amount, month, year } };
+    return { value: { categoryId, amount, month, year, description: description || null } };
 }
 
 function validateSavingsGoal(input = {}) {

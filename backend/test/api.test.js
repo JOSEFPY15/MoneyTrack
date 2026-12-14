@@ -16,7 +16,7 @@ test.after(async () => {
 });
 
 test('private financial endpoints reject requests without a session', async () => {
-    for (const path of ['/api/auth/me', '/api/transactions', '/api/budgets', '/api/savings', '/api/dashboard/summary', '/api/users/profile']) {
+    for (const path of ['/api/auth/me', '/api/transactions', '/api/budgets', '/api/savings', '/api/search?q=M01', '/api/dashboard/summary', '/api/users/profile']) {
         const response = await fetch(`${baseUrl}${path}`);
         assert.equal(response.status, 401, path);
     }

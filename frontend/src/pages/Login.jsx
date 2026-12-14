@@ -17,7 +17,11 @@ export default function Login() {
     event.preventDefault(); setError(''); setLoading(true)
     try {
       await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
-      await refresh()
+      const user = await refresh()
+      if (!user) {
+        setError('La sesión no pudo confirmarse. Vuelve a intentarlo; si persiste, contacta soporte.')
+        return
+      }
       navigate(location.state?.from || '/app/dashboard', { replace: true })
     } catch (err) { setError(err.message) }
     finally { setLoading(false) }

@@ -26,12 +26,12 @@ it('sends a goal description through the real API client payload', async () => {
 })
 
 it('shows contribution history and asks the API to reverse one entry', async () => {
-  const goal = { id: 4, name: 'Viaje', description: null, targetAmount: 100, currentAmount: 45, targetDate: null }
+  const goal = { id: 4, publicId: 'A01', name: 'Viaje', description: null, targetAmount: 100, currentAmount: 45, targetDate: null }
   let reversed = false
   const fetchMock = vi.fn(async (url, options = {}) => {
     const path = new URL(url).pathname
     if (options.method === 'DELETE') { reversed = true; return { ok: true, status: 204 } }
-    if (path.endsWith('/contributions')) return response({ contributions: reversed ? [] : [{ id: 8, goalId: 4, amount: 45, contributionDate: '2026-11-01' }] })
+    if (path.endsWith('/contributions')) return response({ contributions: reversed ? [] : [{ id: 8, publicId: 'AP01', goalId: 4, amount: 45, contributionDate: '2026-11-01' }] })
     return response({ goals: [{ ...goal, currentAmount: reversed ? 0 : 45 }] })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -40,8 +40,10 @@ it('shows contribution history and asks the API to reverse one entry', async () 
   render(<Savings />)
   await user.click(await screen.findByRole('button', { name: 'Ver aportaciones' }))
   expect(await screen.findByText('Historial de aportaciones')).toBeTruthy()
+  expect(screen.getByText('A01')).toBeTruthy()
+  expect(screen.getByText('AP01')).toBeTruthy()
   expect(screen.getAllByText('$45.00')).toHaveLength(2)
-  await user.click(screen.getByRole('button', { name: 'Revertir' }))
+  await user.click(screen.getByRole('button', { name: 'Eliminar' }))
   await waitFor(() => expect(fetchMock.mock.calls.some(([url, options]) => new URL(url).pathname === '/api/savings/4/contributions/8' && options.method === 'DELETE')).toBe(true))
   expect(await screen.findByText('Aún no hay aportaciones para esta meta.')).toBeTruthy()
 })

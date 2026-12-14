@@ -1,11 +1,14 @@
 const budgets = require('../models/budgets');
 const { validateBudget, positiveId } = require('../utils/validation');
+const { cleanText } = require('../utils/validation');
 
 async function list(req, res, next) {
     let month; let year;
     if (req.query.month !== undefined) { month = Number(req.query.month); if (!Number.isInteger(month) || month < 1 || month > 12) return res.status(400).json({ error: 'El mes no es válido.' }); }
     if (req.query.year !== undefined) { year = Number(req.query.year); if (!Number.isInteger(year) || year < 2000 || year > 2200) return res.status(400).json({ error: 'El año no es válido.' }); }
-    try { return res.json({ budgets: await budgets.list(req.user.id, month, year) }); }
+    let publicId;
+    if (req.query.publicId) { publicId = cleanText(req.query.publicId); if (!/^P\d{2,}$/i.test(publicId) || publicId.length > 128) return res.status(400).json({ error: 'El ID público no es válido.' }); }
+    try { return res.json({ budgets: await budgets.list(req.user.id, month, year, publicId) }); }
     catch (error) { return next(error); }
 }
 

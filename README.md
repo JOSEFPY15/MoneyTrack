@@ -8,6 +8,8 @@ MoneyTrack es una aplicación web de finanzas personales para organizar ingresos
 - Backend: Node.js, Express, mysql2/promise, bcrypt, JWT, cookies HttpOnly, Helmet y express-rate-limit.
 - Datos: MySQL; `users`, `auth_sessions`, `categories`, `transactions`, `budgets`, `savings_goals` y `savings_contributions`.
 
+En Movimientos, el campo de búsqueda filtra por descripción o ID público. La aplicación también ofrece gestión CRUD de movimientos, presupuestos, metas y aportaciones. Los IDs usan secuencias globales `M`, `P`, `A`, `AP` y `C`, y no sustituyen las claves internas de MySQL. Los presupuestos admiten una descripción opcional para buscarlos por nombre.
+
 ## Requisitos
 
 - Node.js compatible con Vite 8 (Node 20.19+ o 22.12+).
@@ -82,9 +84,10 @@ Todas las rutas bajo `/api` tienen límites de frecuencia. Las rutas financieras
 | Grupo | Rutas |
 |---|---|
 | Autenticación | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
-| Categorías y movimientos | `GET /api/transactions/categories`, `GET/POST /api/transactions`, `PUT/DELETE /api/transactions/:id`; listado admite filtros, `limit` y `offset`, y devuelve el total filtrado |
+| Categorías y movimientos | `GET/POST /api/transactions/categories`, `PUT/DELETE /api/transactions/categories/:categoryId`, `GET/POST /api/transactions`, `GET/PUT/DELETE /api/transactions/:id`; listado admite filtros, `limit` y `offset`, y devuelve el total filtrado |
 | Presupuestos | `GET/POST /api/budgets`, `PUT/DELETE /api/budgets/:id` |
-| Ahorro | `GET/POST /api/savings`, `PUT/DELETE /api/savings/:id`, `GET/POST /api/savings/:id/contributions`, `DELETE /api/savings/:id/contributions/:contributionId` |
+| Ahorro | `GET/POST /api/savings`, `PUT/DELETE /api/savings/:id`, `GET/POST /api/savings/:id/contributions`, `PUT/DELETE /api/savings/:id/contributions/:contributionId` |
+| Búsqueda privada API | `GET /api/search?q=&module=` (requiere sesión); la búsqueda visible para usuarios está en Movimientos |
 | Dashboard | `GET /api/dashboard/summary`, `/charts`, `/recent` |
 | Perfil | `GET/PUT /api/users/profile` |
 
@@ -104,7 +107,8 @@ Registro e inicio de sesión establecen una cookie JWT `HttpOnly`, `SameSite=Str
 - **Backend:** utiliza un servicio Node.js que ejecute `npm start --prefix backend`, exponga su puerto y pueda conectarse al MySQL. El backend Express tradicional no se despliega como frontend estático en Vercel sin adaptación.
 - **Cookies/CORS:** define `FRONTEND_ORIGINS` con el dominio HTTPS exacto. Para front y API en sitios distintos configura `COOKIE_SAME_SITE=none` (lo que exige HTTPS y activa `Secure`); la API rechaza orígenes no permitidos. Mantén frontend y API bajo un mismo sitio cuando sea posible.
 - **Administración local:** configura `ADMIN_EMAILS` en `backend/.env` con el correo de la cuenta autorizada. Separa varias direcciones con comas. La autorización se valida en el backend; eliminar una cuenta borra también sus datos financieros asociados y no se puede deshacer.
-- **Base de datos:** activa `DB_SSL=true` si el proveedor exige TLS. No publiques `.env` ni despliegues durante esta fase.
+- **Base de datos:** activa `DB_SSL=true` si el proveedor exige TLS. Nunca publiques `.env`.
+- **IDs públicos:** antes de ejecutar el código actualizado en una base existente, crea y valida un respaldo; luego aplica una sola vez `backend/migrations/20261214_public_record_ids.up.sql`. La migración conserva claves internas, agrega y rellena los IDs en los registros existentes, agrega descripción opcional de presupuestos y crea contadores. El archivo `down` elimina IDs y esa descripción; no lo uses si quieres conservarlos.
 - **Rate limiting:** el almacén incluido es en memoria por proceso. Si se usan varias instancias, configura un almacén compartido antes de recibir tráfico público.
 
 ## Estado y límites conocidos

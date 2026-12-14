@@ -30,3 +30,9 @@ sequenceDiagram
 ```
 
 La API Express se despliega como servicio Node separado del build estático React; Vercel solo sirve el frontend sin adaptación del backend.
+
+## IDs públicos y buscador
+
+Cada tabla financiera existente conserva su `id` interno y añade `public_id`. `public_id_sequences` guarda contadores separados por prefijo. En cada creación, el backend abre una transacción, bloquea la fila del prefijo con `SELECT ... FOR UPDATE`, incrementa el contador y crea el registro con su ID; los índices únicos de MySQL son la última barrera contra colisiones. El contador no retrocede al borrar.
+
+`GET /api/search?q=...&module=...` requiere sesión. El buscador reconoce los prefijos `M`, `P`, `A`, `AP` y `C`; si se busca texto, consulta campos descriptivos con coincidencias parciales. Cada consulta restringe los registros al propietario autenticado, incluyendo las aportaciones mediante su meta. La interfaz de usuario ofrece búsqueda por ID público o descripción en la lista de Movimientos; el endpoint de búsqueda por módulos se conserva como API autenticada y no tiene una pantalla independiente.

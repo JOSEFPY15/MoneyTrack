@@ -12,6 +12,7 @@ const savingsRoutes = require('./routes/savingsRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const userRoutes = require('./routes/userRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
@@ -74,16 +75,18 @@ app.get('/api/health', async (req, res, next) => {
 app.get('/api/docs', (req, res) => res.json({
     authentication: ['POST /api/auth/register', 'POST /api/auth/login', 'POST /api/auth/logout', 'GET /api/auth/me'],
     administration: ['GET /api/admin/users', 'PUT /api/admin/users/:userId', 'DELETE /api/admin/users/:userId', 'GET /api/admin/users/:userId/categories', 'GET /api/admin/users/:userId/transactions', 'PUT /api/admin/users/:userId/transactions/:transactionId', 'DELETE /api/admin/users/:userId/transactions/:transactionId'],
-    transactions: ['GET /api/transactions/categories', 'GET /api/transactions', 'POST /api/transactions', 'PUT /api/transactions/:id', 'DELETE /api/transactions/:id'],
+    transactions: ['GET /api/transactions/categories', 'POST /api/transactions/categories', 'PUT /api/transactions/categories/:categoryId', 'DELETE /api/transactions/categories/:categoryId', 'GET /api/transactions', 'GET /api/transactions/:id', 'POST /api/transactions', 'PUT /api/transactions/:id', 'DELETE /api/transactions/:id'],
     budgets: ['GET /api/budgets', 'POST /api/budgets', 'PUT /api/budgets/:id', 'DELETE /api/budgets/:id'],
-    savings: ['GET /api/savings', 'POST /api/savings', 'GET /api/savings/:id/contributions', 'POST /api/savings/:id/contributions', 'DELETE /api/savings/:id/contributions/:contributionId', 'PUT /api/savings/:id', 'DELETE /api/savings/:id'],
+    savings: ['GET /api/savings', 'POST /api/savings', 'GET /api/savings/:id/contributions', 'POST /api/savings/:id/contributions', 'PUT /api/savings/:id/contributions/:contributionId', 'DELETE /api/savings/:id/contributions/:contributionId', 'PUT /api/savings/:id', 'DELETE /api/savings/:id'],
     dashboard: ['GET /api/dashboard/summary', 'GET /api/dashboard/charts', 'GET /api/dashboard/recent'],
     profile: ['GET /api/users/profile', 'PUT /api/users/profile'],
+    search: ['GET /api/search?q=&module='],
 }));
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/savings', savingsRoutes);
+app.use('/api/search', searchRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);

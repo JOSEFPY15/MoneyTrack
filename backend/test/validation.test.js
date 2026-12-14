@@ -56,7 +56,7 @@ test('session cookie is HttpOnly, same-site and secure in production', () => {
 
 test('validates monthly budget period and savings goal amount', () => {
     assert.ok(validateBudget({ categoryId: 1, amount: 100, month: 13, year: 2026 }).error);
-    assert.deepEqual(validateBudget({ categoryId: 1, amount: '250.50', month: 6, year: 2026 }).value, { categoryId: 1, amount: 250.5, month: 6, year: 2026 });
+    assert.deepEqual(validateBudget({ categoryId: 1, amount: '250.50', month: 6, year: 2026 }).value, { categoryId: 1, amount: 250.5, month: 6, year: 2026, description: null });
     assert.ok(validateSavingsGoal({ name: 'Vacaciones', targetAmount: 0 }).error);
     assert.deepEqual(validateSavingsGoal({ name: 'Viaje', description: '  Viaje de estudio ', targetAmount: 10000, targetDate: '2026-12-31' }).value, { name: 'Viaje', description: 'Viaje de estudio', targetAmount: 10000, targetDate: '2026-12-31' });
     assert.equal(validateSavingsGoal({ name: 'Viaje', description: 'x'.repeat(501), targetAmount: 100 }).error, 'La descripción de la meta no puede superar 500 caracteres.');

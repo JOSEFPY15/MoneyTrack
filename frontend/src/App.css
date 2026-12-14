@@ -114,6 +114,20 @@
 .pagination .button:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 520px) { .pagination { align-items: stretch; flex-direction: column; }.pagination > div { justify-content: space-between; } }
 
+.public-id { display: inline-flex; align-items: center; gap: 5px; width: max-content; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--blue); font-size: 10px; font-weight: 700; }
+.public-id code { font: 700 10px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.public-id button { display: inline-grid; place-items: center; border: 0; padding: 1px; background: transparent; color: inherit; cursor: pointer; }
+.search-detail-modal > .public-id { margin-bottom: 10px; }
+.search-detail-modal h3 { margin: 4px 0; font-size: 17px; }
+.search-detail-modal > p { color: var(--muted); font-size: 12px; }
+.search-detail-modal dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 13px 0; }
+.search-detail-modal dl div { display: grid; gap: 4px; }
+.search-detail-modal dt { color: var(--muted); font-size: 10px; }
+.search-detail-modal dd { margin: 0; color: var(--ink); font-size: 12px; font-weight: 600; }
+.data-notice { display: flex; align-items: center; gap: 10px; }
+.budget-title .public-id { margin-bottom: 3px; }
+.contribution-row .public-id { margin-right: auto; }
+
 /* Acciones que conectan las tarjetas públicas con los módulos existentes. */
 .content-card .text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; font-weight: 700; }
 .services-account-cta { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 34px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }

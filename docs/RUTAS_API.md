@@ -10,25 +10,38 @@ Base local predeterminada: http://127.0.0.1:3000. Todas las rutas financieras re
 
 ## Categorías y movimientos
 - GET /api/transactions/categories?type=income|expense — autenticada; 200 {categories}; type opcional, 400 no válido.
-- GET /api/transactions — autenticada; filtros from, to (YYYY-MM-DD), type, categoryId, search, limit, offset; 200 {transactions,total}; 400 fechas/filtros/paginación inválidos.
+- POST /api/transactions/categories — name, type, color opcional; crea categoría personalizada con ID `Cnn`.
+- PUT /api/transactions/categories/:categoryId — modifica nombre/color; el tipo queda fijo y solo se permiten categorías de la cuenta.
+- DELETE /api/transactions/categories/:categoryId — elimina una categoría personalizada sin movimientos ni presupuestos asociados; responde 409 si está en uso.
+- GET /api/transactions — autenticada; filtros from, to (YYYY-MM-DD), type, categoryId, search, publicId, limit y offset; 200 {transactions,total}; 400 fechas/filtros/paginación inválidos.
+- GET /api/transactions/:id — consulta detalle por clave interna, siempre acotada a la cuenta autenticada.
 - POST /api/transactions — type, amount, categoryId, transactionDate, description opcional; 201 {transaction}; 400 validación/categoría.
 - PUT /api/transactions/:id — mismos campos; 200 {transaction}; 400 validación; 404 no propio/no encontrado.
 - DELETE /api/transactions/:id — 204; 400 ID inválido; 404 no propio/no encontrado.
 
 ## Presupuestos
 - GET /api/budgets?month=&year= — 200 {budgets}, cada elemento incluye spent; 400 periodo inválido.
-- POST /api/budgets — categoryId, amount, month, year; 201 {budget}; 400 validación/categoría; 409 duplicado.
-- PUT /api/budgets/:id — mismos campos; 200 {budget}; 400, 404, 409.
+- GET también admite `publicId=Pnn`; cada presupuesto incluye `publicId` y `description` opcional.
+- POST /api/budgets — categoryId, amount, month, year y description opcional; 201 {budget}; 400 validación/categoría; 409 duplicado.
+- PUT /api/budgets/:id — mismos campos; 200 {budget}; conserva el ID público; 400, 404, 409.
 - DELETE /api/budgets/:id — 204; 400 o 404.
 
 ## Metas
 - GET /api/savings — 200 {goals}, descripción, targetAmount, currentAmount, targetDate y total contribuido.
-- POST /api/savings — name, description opcional (máx. 500), targetAmount y targetDate opcional; 201 {goal}; 400 validación.
+- POST /api/savings — name, description opcional (máx. 500), targetAmount y targetDate opcional; 201 {goal}; 400 validación. Las metas llevan IDs `Ann`.
 - PUT /api/savings/:id — mismos campos; 200 {goal}; 400 o 404.
 - DELETE /api/savings/:id — 204; borra meta y aportaciones; 400 o 404.
 - GET /api/savings/:id/contributions — 200 {contributions}; 400 ID inválido; 404 meta ajena/no encontrada.
-- POST /api/savings/:id/contributions — amount y contributionDate; 201 {contribution}; 400 validación; 404 meta no propia.
+- POST /api/savings/:id/contributions — amount y contributionDate; 201 {contribution} con ID `APnn`; 400 validación; 404 meta no propia.
+- PUT /api/savings/:id/contributions/:contributionId — modifica importe/fecha y ajusta el acumulado de la meta en transacción; conserva el ID público.
 - DELETE /api/savings/:id/contributions/:contributionId — revierte historial y acumulado en una transacción; 204; 400 ID inválido; 404 aportación no propia/no encontrada.
+
+## Búsqueda autenticada de la API
+- GET /api/search?q=M01 — busca por ID público; prefijos: `M` movimiento, `P` presupuesto, `A` meta, `AP` aportación y `C` categoría.
+- GET /api/search?q=texto&module=transactions|budgets|savings|contributions|categories — coincidencia parcial en campos descriptivos; el módulo es opcional.
+- Todas las búsquedas usan la sesión y filtran por propietario; el endpoint devuelve como máximo 50 resultados.
+
+Cada registro existente conserva su clave interna y añade un `publicId` inmutable. La secuencia se comparte entre usuarios por módulo; se asigna en el backend dentro de una transacción. Antes de usar esta versión, aplica la migración `20261214_public_record_ids.up.sql` a la base correspondiente con respaldo previo.
 
 ## Dashboard y perfil
 - GET /api/dashboard/summary — 200 {summary}; totales de transacciones, balance, meses actual/anterior, ahorros y conteo.

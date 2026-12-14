@@ -59,7 +59,7 @@ Estados: COMPLETADO, INCOMPLETO, NO IMPLEMENTADO, FALLIDO y NO VERIFICABLE. Un e
 | 3 | Ingresos/gastos: crear, listar, editar y eliminar | COMPLETADO | `Transactions.jsx`, `transactionController.js`; CRUD API de integración con dos usuarios | — |
 | 3 | Movimientos: fecha, categoría, texto, descripción e historial paginado | COMPLETADO | `Transactions.jsx`; `models/transactions.js` filtra, cuenta y pagina por usuario; `Transactions.test.jsx` avanza a página 2; integración filtra por fecha, categoría, texto y tipo | — |
 | 3 | Categorías predeterminadas y asignación | COMPLETADO | Migración `20261123_default_categories`; endpoint de categorías; integración devuelve categorías y crea movimiento | — |
-| 3 | Evitar duplicados de categorías personalizadas | NO IMPLEMENTADO | No existe CRUD de categorías personalizadas en rutas/controladores | No es un flujo ofrecido actualmente; diseñarlo si se habilita creación de categorías propias. |
+| 3 | Evitar duplicados de categorías personalizadas | COMPLETADO | La API valida unicidad por propietario y tipo al crear o modificar categorías | La interfaz principal mantiene la búsqueda en Movimientos y no agrega una opción de Catálogo. |
 | 3 | Presupuestos: CRUD, categoría, periodo, gasto real, restante y progreso | COMPLETADO | `Budgets.jsx`, `models/budgets.js`; integración prueba alta, duplicado, edición, eliminación y acceso ajeno | — |
 | 3 | Alertas de presupuesto | COMPLETADO | `Budgets.jsx` muestra “Cerca del límite” desde 80 % y “Límite superado” desde 100 % con `role=status`; `Budgets.test.jsx` comprueba ambos umbrales | — |
 | 3 | Metas: CRUD, progreso, restante y aportaciones | COMPLETADO | `Savings.jsx`, `models/savings.js`; integración comprueba metas, aportaciones y aislamiento | — |
@@ -129,6 +129,22 @@ En esta auditoría:
 **Alta:** revisión legal y datos del responsable antes de servicio público; configurar secretos, dominios/CORS/cookies, MySQL TLS y almacén compartido de rate limit para escalado.  
 **Media:** implementar envío real de contacto con destinatario definido; reemplazar contenido conceptual de aliados/testimonios con contenido autorizado; completar pruebas E2E financieras y revisión responsive visual completa.  
 **Baja:** evaluar capa backend de servicios al ampliar lógica de negocio; producir capturas/diagramas de evidencia académica y revisar contraste WCAG total.
+
+## Revisión de implementación — 14 de diciembre de 2026
+
+Se añadieron identificadores públicos por módulo, búsqueda autenticada por propietario (en Movimientos por ID o descripción) y operaciones CRUD para categorías y aportaciones. La aplicación no ofrece una pantalla independiente de buscador universal. También se documentó una migración aditiva que conserva los IDs internos y relaciones existentes, asigna identificadores a registros previos y prepara contadores separados. Los presupuestos ahora admiten una descripción opcional para facilitar su búsqueda.
+
+**Verificaciones ejecutadas:** frontend: 19 pruebas aprobadas; lint aprobado; compilación aprobada. Sintaxis de los archivos JavaScript del backend y `git diff --check` aprobados. En las pruebas del backend, los tests unitarios y de autorización que no requieren servidor local pasaron; cuatro pruebas HTTP no pudieron arrancar porque el entorno rechazó la apertura de `127.0.0.1` (`EPERM`). La solicitud de acceso para repetirlas expiró, por lo que no se afirma que esas cuatro pruebas hayan pasado. Una prueba de integración MySQL quedó omitida.
+
+**Pendiente antes de usar esta versión contra datos reales:** no se pudo validar ni aplicar la migración: el acceso a MySQL local fue rechazado por credenciales y no se realizó ningún cambio a la base local o alojada. Se requiere respaldo verificable y aplicar primero `backend/migrations/20261214_public_record_ids.up.sql`, antes de ejecutar el nuevo backend. No se desplegó la aplicación.
+
+### Seguimiento de autenticación y esquema local
+
+El 14 de diciembre se reprodujo el recorrido del formulario y se encontró que el login podía completarse, pero el dashboard mostraba un error 500: el backend consultaba `public_id` antes de que existieran las columnas. La primera aplicación de la migración detectó `last_value` como identificador SQL reservado; se escapó como `` `last_value` `` en el SQL, el asignador y el esquema de referencia. Se generó un respaldo local privado, se aplicó la migración a `moneytrack`, y se ejecutó con éxito la integración real de MySQL que incluye registro, login válido y lectura de `/auth/me`.
+
+También se corrigió una expectativa incoherente en la prueba de integración: esta creaba un movimiento para el segundo usuario y luego esperaba que no tuviera movimientos. Ahora elimina explícitamente ese movimiento de prueba antes de verificar el aislamiento.
+
+**Verificación final:** frontend 21/21 pruebas; backend 28/28 pruebas, incluida la integración MySQL; lint, compilación y `git diff --check` aprobados. La base local está migrada; no se desplegó ni modificó Railway.
 
 ## I. Estado final
 

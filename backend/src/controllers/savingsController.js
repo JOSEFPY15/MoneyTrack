@@ -1,8 +1,10 @@
 const savings = require('../models/savings');
-const { validateSavingsGoal, validateContribution, positiveId } = require('../utils/validation');
+const { validateSavingsGoal, validateContribution, positiveId, cleanText } = require('../utils/validation');
 
 async function list(req, res, next) {
-    try { return res.json({ goals: await savings.list(req.user.id) }); }
+    let publicId;
+    if (req.query.publicId) { publicId = cleanText(req.query.publicId); if (!/^A\d{2,}$/i.test(publicId) || publicId.length > 128) return res.status(400).json({ error: 'El ID público no es válido.' }); }
+    try { return res.json({ goals: await savings.list(req.user.id, publicId) }); }
     catch (error) { return next(error); }
 }
 
@@ -66,4 +68,17 @@ async function removeContribution(req, res, next) {
     } catch (error) { return next(error); }
 }
 
-module.exports = { list, create, update, remove, listContributions, addContribution, removeContribution };
+async function updateContribution(req, res, next) {
+    const goalId = positiveId(req.params.id);
+    const contributionId = positiveId(req.params.contributionId);
+    if (!goalId || !contributionId) return res.status(400).json({ error: 'El identificador no es válido.' });
+    const parsed = validateContribution(req.body);
+    if (parsed.error) return res.status(400).json({ error: parsed.error });
+    try {
+        const contribution = await savings.updateContribution(req.user.id, goalId, contributionId, parsed.value.amount, parsed.value.contributionDate);
+        if (!contribution) return res.status(404).json({ error: 'No se encontró la aportación de esta meta.' });
+        return res.json({ contribution });
+    } catch (error) { return next(error); }
+}
+
+module.exports = { list, create, update, remove, listContributions, addContribution, removeContribution, updateContribution };
